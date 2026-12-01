@@ -268,6 +268,23 @@ $('flash-btn').addEventListener('click',async()=>{
     if(!/ESP32-S3/i.test(chip))throw Error('Dispozitivul nu este ESP32-S3: '+chip);
     const stub=await loader.runStub();
     await stub.setBaudrate(460800);
+    if(!full) {
+      const raw=await stub.readFlash(0x8000,0x1000);
+      const table=raw instanceof Uint8Array?raw:new Uint8Array(raw);
+      const dv=new DataView(table.buffer,table.byteOffset,table.byteLength);
+      const entries=new Map();
+      for(let p=0;p+32<=table.length;p+=32){
+        if(dv.getUint16(p,true)!==0x50aa)break;
+        const name=new TextDecoder().decode(table.subarray(p+12,p+28)).split('\0')[0];
+        entries.set(name,[dv.getUint32(p+4,true),dv.getUint32(p+8,true)]);
+      }
+      for(const [name,address,size] of [['board',0x12000,0x1000],['otadata',0xf000,0x2000],['ota_0',0x20000,0x400000],['ota_1',0x420000,0x400000],['littlefs',0x820000,0x7e0000]]){
+        const e=entries.get(name);
+        if(!e||e[0]!==address||e[1]!==size)throw Error('Tabela de partiții incompatibilă: '+name+'. Nu s-a scris nimic.');
+      }
+      if(files[0].data.length>0x400000)throw Error('Aplicația depășește partiția OTA.');
+      addLog('Tabela de partiții verificată.');
+    }
     let completed=0;
     for(const file of files) {
       addLog('0x'+file.address.toString(16)+' · '+file.name+' · '+file.data.length+' bytes');
@@ -290,7 +307,8 @@ $('flash-btn').addEventListener('click',async()=>{
     status('flash-status','Programare nefinalizată: '+(e.message||e)+'. Vezi jurnalul.');
   } finally {
     if(loader&&connected){try{await loader.hardReset(false)}catch(e){addLog('Reset: '+String(e))}}
-    if(port){try{await port.close()}catch(e){}}
+    if(loader){try{await loader.disconnect()}catch(e){addLog('Disconnect: '+String(e))}}
+    if(port&&port.readable){try{await port.close()}catch(e){addLog('Close: '+String(e))}}
     updateFlashButton();
   }
 });
