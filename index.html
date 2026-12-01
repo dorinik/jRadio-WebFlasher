@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>jRadio WebFlasher · SSD1322</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="topinner">
+    <a class="brand" href="#start"><span class="mark">◉</span> jRadio <small>WebFlasher</small></a>
+    <nav><a href="#hardware">Hardware</a><a href="#flash">Programare</a><a href="#upstream">Actualizări</a></nav>
+    <a class="github" href="https://github.com/dorinik/jRadio-WebFlasher" target="_blank" rel="noopener">GitHub</a>
+  </div></header>
+  <main id="start">
+    <section class="intro">
+      <span class="eyebrow">ESP32-S3 · 16 MB Flash · 8 MB PSRAM</span>
+      <h1>Programare jRadio direct din browser</h1>
+      <p>Profil pentru OLED SSD1322 256×64 și alte display-uri. Fără instalarea ESP-IDF sau esptool. Datele de configurare și firmware-ul ales rămân pe calculatorul tău.</p>
+      <div class="stat"><span class="pill">v1.15.0 · bază stabilă</span><span class="pill">Web Serial · Chrome / Edge / Vivaldi</span><span class="pill">Firmware din arhivă locală</span></div>
+    </section>
+    <section class="card" id="hardware">
+      <div class="head"><div><span class="eyebrow">01 · Configurare</span><h2>Hardware ESP32-S3</h2></div><span class="tag">N16R8 / N16R8V</span></div>
+      <p>Profilul de mai jos este pregătit pentru PCB-ul SSD1322. Modifică numai conexiunile diferite de placa fizică. Fișierul <code>board.csv</code> va fi introdus în partiția hardware la o instalare completă.</p>
+      <div class="grid">
+        <label>Tip display<select id="display">
+          <option value="ssd1322_256_64">SSD1322 OLED · 256×64</option>
+          <option value="st7796s_480_320">ST7796S · 480×320</option>
+          <option value="st7796s_320_480">ST7796S · 320×480</option>
+          <option value="ili9488_480_320">ILI9488 · 480×320</option>
+          <option value="ili9488_320_480">ILI9488 · 320×480</option>
+          <option value="ili9341_320_240">ILI9341 · 320×240</option>
+          <option value="ili9341_240_320">ILI9341 · 240×320</option>
+          <option value="st7789_320_240">ST7789 · 320×240</option>
+          <option value="st7789_240_320">ST7789 · 240×320</option>
+          <option value="st7789_320_170">ST7789 · 320×170</option>
+          <option value="nv3007_428_142">NV3007 · 428×142</option>
+        </select></label>
+        <label>Nume placă<input id="boardname" type="text" value="jRadio-SSD1322" maxlength="60"></label>
+      </div>
+      <div class="pinheading"><h3>Conexiuni GPIO</h3><span class="muted">„none” = neconectat; „rst” = reset comun</span></div>
+      <div class="pins" id="pins"></div>
+      <details class="advanced"><summary>Editor complet board.csv</summary><p class="muted">Toate opțiunile sunt editabile. Se validează înainte de programare.</p><textarea id="csv" spellcheck="false" rows="18"></textarea></details>
+      <div class="actions"><button id="save" class="primary">Salvează profilul</button><button id="download" class="secondary">Descarcă board.csv</button><label class="upload small">Importă board.csv<input id="importcsv" type="file" accept=".csv,text/plain"></label><button id="restore" class="ghost">Revino la profilul PCB</button></div>
+      <p id="hardware-status" class="notice" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card" id="flash">
+      <div class="head"><div><span class="eyebrow">02 · Programare USB</span><h2>Firmware ESP32-S3</h2></div><span class="tag">Local · fără încărcare pe server</span></div>
+      <p>Descarcă arhiva <code>jradio-ssd1322-experimental.zip</code> din <a href="https://github.com/dorinik/jRadio-SSD1322/actions" target="_blank" rel="noopener">GitHub Actions (depozitul privat)</a>, apoi selecteaz-o aici. Arhiva trebuie să conțină <code>jradio.bin</code> și, pentru o instalare completă, celelalte imagini ESP-IDF.</p>
+      <label class="upload drop">Selectează arhiva firmware ZIP<input id="firmware" type="file" accept=".zip,application/zip"></label>
+      <p id="fw-info" class="notice">Nu este selectată o arhivă firmware.</p>
+      <div class="grid">
+        <label>Operațiune<select id="mode">
+          <option value="update">Actualizare aplicație (doar jradio.bin, 0x20000)</option>
+          <option value="install">Instalare completă (bootloader, partiții, board.csv, aplicație și LittleFS)</option>
+        </select></label>
+      </div>
+      <div class="warning" id="install-warning" hidden><strong>Atenție!</strong> Instalarea completă suprascrie și sistemul de fișiere. Salvează în prealabil setările, Wi-Fi și posturile. Verifică atent profilul GPIO, versiunea pentru display și fișierul ZIP.
+        <label class="agree"><input type="checkbox" id="agree"> Confirm că am făcut backup și accept suprascrierea partițiilor.</label>
+      </div>
+      <div class="actions"><button id="flash-btn" class="primary" disabled>Programează ESP32-S3</button><span class="muted" id="serial-status"></span></div>
+      <progress id="progress" max="100" value="0" hidden></progress>
+      <p class="notice" id="flash-status" role="status" aria-live="polite">Conectează placa prin USB. Browserul va solicita alegerea portului serial.</p>
+      <details><summary>Jurnalul programării</summary><pre id="log"></pre></details>
+    </section>
+    <section class="card" id="upstream">
+      <div class="head"><div><span class="eyebrow">03 · Versiuni</span><h2>Actualizări de la autor</h2></div><button id="check" class="secondary">Verifică pe GitHub</button></div>
+      <p id="version-status" class="notice" role="status" aria-live="polite">Baza integrată în fork: <strong>jRadio v1.15.0</strong>.</p>
+      <p class="muted">Verificăm doar existența versiunilor noi la <a href="https://github.com/jmper-ha/jradio/releases" target="_blank" rel="noopener">jmper-ha/jradio</a>. Nu instalăm automat firmware-ul original: acesta nu conține neapărat suport SSD1322.</p>
+    </section>
+    <footer>Interfață independentă pentru proiectul <a href="https://github.com/dorinik/jRadio-SSD1322">jRadio-SSD1322</a>. Proiectul original: <a href="https://github.com/jmper-ha/jradio">jmper-ha/jradio</a>. Firmware-ul nu este găzduit pe acest site.</footer>
+  </main>
+</body></html>
