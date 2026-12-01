@@ -179,7 +179,8 @@ $('mode').addEventListener('change',()=>{
 });
 $('agree').addEventListener('change',updateFlashButton);
 function updateFlashButton() {
-  $('flash-btn').disabled=!isSerial||!loaded||!validate()||($('mode').value==='install'&&!$('agree').checked);
+  const match=!!loaded && (!loaded.display || loaded.display===parseCsv($('csv').value).display);
+  $('flash-btn').disabled=!isSerial||!match||!validate()||($('mode').value==='install'&&!$('agree').checked);
 }
 const archiveFile=(zip,name)=>zip.file(name)||Object.values(zip.files).find(e=>!e.dir&&e.name.endsWith('/'+name));
 function csvFromBoard(data) {
@@ -232,7 +233,9 @@ async function selectedBin(name) {
   return await file.async('uint8array');
 }
 $('flash-btn').addEventListener('click',async()=>{
-  if(!loaded||!validate()||!isSerial||($('mode').value==='install'&&!$('agree').checked))return;
+  if(!loaded||!validate()||!isSerial||
+     (loaded.display && loaded.display!==parseCsv($('csv').value).display)||
+     ($('mode').value==='install'&&!$('agree').checked))return;
   const full=$('mode').value==='install';
   if(!confirm(full
     ? 'Instalarea completă suprascrie partițiile și configurația! Continui?'
