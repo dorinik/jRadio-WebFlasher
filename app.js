@@ -57,9 +57,9 @@ bluetooth,jradio_bt
 bt_uart,1
 bt_i2s,0
 bt_din,38
-fm_tuner,none
+fm_tuner,rda5807
 fm_i2c,0
-fm_i2s,none
+fm_i2s,0
 adc,none
 adc_i2s,0
 rtc,none
@@ -78,6 +78,11 @@ const pinFields = [
  ['i2c0_sda','I²C SDA'],['i2c0_scl','I²C SCL'],['spi3_sclk','SD SCLK'],['spi3_mosi','SD MOSI'],
  ['spi3_miso','SD MISO'],['sd_cs','SD CS'],['ir_receiver','IR'],['spdif_out','S/PDIF']
 ];
+const pinGroups = {
+  'pins-i2s': ['i2s0_bclk','i2s0_lrck','i2s0_dout'],
+  'pins-bt': ['uart1_tx','uart1_rx','bt_din'],
+  'pins-fm': ['i2c0_sda','i2c0_scl','i2s0_din']
+};
 let loaded = null;
 const status = (id, message) => { $(id).textContent = message; };
 function parseCsv(src) {
@@ -105,8 +110,11 @@ function render() {
   const v=parseCsv($('csv').value);
   $('display').value = v.display || 'ssd1322_256_64';
   $('boardname').value = v.board_name || '';
-  const area=$('pins');area.replaceChildren();
+  $('enable-bt').checked=v.bluetooth==='jradio_bt';
+  $('enable-fm').checked=v.fm_tuner==='rda5807';
+  for(const id of ['pins',...Object.keys(pinGroups)]) $(id).replaceChildren();
   for(const [key,label] of pinFields) {
+    const area=$(Object.keys(pinGroups).find(id=>pinGroups[id].includes(key))||'pins');
     const box=document.createElement('label');
     box.textContent=label;
     const input=document.createElement('input');
@@ -135,6 +143,15 @@ function validate() {
       if(used.has(n)) throw Error('Conflict GPIO'+n+': '+used.get(n)+' / '+key);
       used.set(n,key);
     }
+    const requirePins=(keys)=>{for(const key of keys) if(!v[key]||!/^\d+$/.test(v[key])) throw Error('GPIO necesar: '+key);};
+    if(v.bluetooth==='jradio_bt') {
+      if(v.bt_uart!=='1'||v.bt_i2s!=='0') throw Error('Profilul Bluetooth folosește UART 1 și I2S 0.');
+      requirePins([...pinGroups['pins-bt'],...pinGroups['pins-i2s']]);
+    }
+    if(v.fm_tuner==='rda5807') {
+      if(v.fm_i2c!=='0'||v.fm_i2s!=='0') throw Error('Profilul FM folosește I²C 0 și I2S 0.');
+      requirePins([...pinGroups['pins-fm'],'i2s0_bclk','i2s0_lrck']);
+    }
     const warning = v.display!=='ssd1322_256_64' ? 'Alt display: verifică absolut toate conexiunile înainte de instalare.' : '';
     status('hardware-status','Profil verificat. '+warning);
     return true;
@@ -154,6 +171,16 @@ function download(name,data,type) {
 }
 $('csv').value=localStorage.getItem('jradio.flasher.csv')||defaultCsv;
 try{render()}catch(e){$('csv').value=defaultCsv;render()}
+for(const [id,enabled,disabled,defaults] of [
+  ['enable-bt',{bluetooth:'jradio_bt',bt_uart:'1',bt_i2s:'0'},{bluetooth:'none'},{uart1_tx:'17',uart1_rx:'18',bt_din:'38'}],
+  ['enable-fm',{fm_tuner:'rda5807',fm_i2c:'0',fm_i2s:'0'},{fm_tuner:'none',fm_i2s:'none'},{i2c0_sda:'8',i2c0_scl:'3',i2s0_din:'2'}]
+]) $(id).addEventListener('change',()=>{
+  let src=$('csv').value;
+  const v=parseCsv(src);
+  for(const [key,value] of Object.entries($(id).checked?enabled:disabled)) src=replaceField(src,key,value);
+  if($(id).checked) for(const [key,value] of Object.entries(defaults)) if(!v[key]||v[key]==='none') src=replaceField(src,key,value);
+  $('csv').value=src;render();save();updateFlashButton();
+});
 $('display').addEventListener('change',()=>{
   let src=replaceField($('csv').value,'display',$('display').value);
   if($('display').value==='ssd1322_256_64') src=replaceField(src,'tft_backlight','none');
