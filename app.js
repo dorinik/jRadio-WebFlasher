@@ -272,6 +272,9 @@ $('flash-btn').addEventListener('click',async()=>{
   $('log').textContent='';
   let port=null, loader=null, connected=false;
   try {
+    // Web Serial requires transient user activation: request before any async preparation.
+    status('flash-status','Selectează portul serial al ESP32-S3…');
+    port=await navigator.serial.requestPort();
     const files=[{name:'jradio.bin',address:0x20000,data:await selectedBin('jradio.bin')}];
     if(full) {
       files.unshift(
@@ -283,8 +286,6 @@ $('flash-btn').addEventListener('click',async()=>{
     }
     const total=files.reduce((sum,f)=>sum+f.data.length,0);
     const {ESPLoader}=await import('https://cdn.jsdelivr.net/npm/tasmota-webserial-esptool@7.3.10/+esm');
-    status('flash-status','Selectează portul serial al ESP32-S3…');
-    port=await navigator.serial.requestPort();
     await port.open({baudRate:115200});
     loader=new ESPLoader(port,{log:addLog,error:addLog,debug:()=>{}});
     status('flash-status','Conectare ESP32-S3…');
