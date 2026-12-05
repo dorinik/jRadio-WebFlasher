@@ -70,6 +70,8 @@ touch_int,none
 yandex_music,1
 dlna,1
 `;
+const defaultProfile = display => display === 'ssd1309_128_64' ? defaultCsv.replace('jRadio-SSD1322','jRadio-SSD1309').replace('display,ssd1322_256_64','display,ssd1309_128_64').replace('fm_i2s,0','fm_i2s,none') : defaultCsv;
+const profileKey = display => 'jradio.flasher.profile.'+display;
 const pinFields = [
  ['spi2_sclk','Display SCLK'],['spi2_mosi','Display MOSI'],['tft_cs','Display CS'],['tft_dc','Display DC'],
  ['tft_reset','Display RST'],['tft_backlight','Backlight'],['i2s0_bclk','I2S BCLK'],['i2s0_lrck','I2S LRCK'],
@@ -149,8 +151,9 @@ function validate() {
       requirePins([...pinGroups['pins-bt'],...pinGroups['pins-i2s']]);
     }
     if(v.fm_tuner==='rda5807') {
-      if(v.fm_i2c!=='0'||v.fm_i2s!=='0') throw Error('Profilul FM folosește I²C 0 și I2S 0.');
-      requirePins([...pinGroups['pins-fm'],'i2s0_bclk','i2s0_lrck']);
+      if(v.fm_i2c!=='0'||!['0','none'].includes(v.fm_i2s)) throw Error('FM: I²C 0; I2S 0 sau none.');
+      requirePins(['i2c0_sda','i2c0_scl']);
+      if(v.fm_i2s==='0') requirePins(['i2s0_din','i2s0_bclk','i2s0_lrck']);
     }
     const warning = v.display!=='ssd1322_256_64' ? 'Alt display: verifică absolut toate conexiunile înainte de instalare.' : '';
     status('hardware-status','Profil verificat. '+warning);
@@ -163,6 +166,7 @@ function validate() {
 function save() {
   if(!validate()) return;
   localStorage.setItem('jradio.flasher.csv', $('csv').value);
+  localStorage.setItem(profileKey(parseCsv($('csv').value).display), $('csv').value);
   status('hardware-status','Profil salvat în acest browser.');
 }
 function download(name,data,type) {
@@ -179,12 +183,15 @@ for(const [id,enabled,disabled,defaults] of [
   const v=parseCsv(src);
   for(const [key,value] of Object.entries($(id).checked?enabled:disabled)) src=replaceField(src,key,value);
   if($(id).checked) for(const [key,value] of Object.entries(defaults)) if(!v[key]||v[key]==='none') src=replaceField(src,key,value);
+  if(id==='enable-fm' && $(id).checked && v.display==='ssd1309_128_64') src=replaceField(src,'fm_i2s','none');
   $('csv').value=src;render();save();updateFlashButton();
 });
 $('display').addEventListener('change',()=>{
-  let src=replaceField($('csv').value,'display',$('display').value);
-  if($('display').value==='ssd1322_256_64') src=replaceField(src,'tft_backlight','none');
-  $('csv').value=src;save();render();
+  const previous=parseCsv($('csv').value).display;
+  const next=$('display').value;
+  localStorage.setItem(profileKey(previous),$('csv').value);
+  let src=localStorage.getItem(profileKey(next)) || (['ssd1322_256_64','ssd1309_128_64'].includes(next) ? defaultProfile(next) : replaceField($('csv').value,'display',next));
+  $('csv').value=src;save();render();updateFlashButton();
 });
 $('boardname').addEventListener('change',()=>{
   $('csv').value=replaceField($('csv').value,'board_name',$('boardname').value);save();render();
@@ -192,7 +199,7 @@ $('boardname').addEventListener('change',()=>{
 $('csv').addEventListener('change',()=>{try{render();save()}catch(e){status('hardware-status',e.message)}});
 $('save').addEventListener('click',save);
 $('download').addEventListener('click',()=>{if(validate())download('board.csv',$('csv').value,'text/csv')});
-$('restore').addEventListener('click',()=>{if(confirm('Înlocuiești profilul editat cu profilul PCB SSD1322?')){$('csv').value=defaultCsv;render();save()}});
+$('restore').addEventListener('click',()=>{if(confirm('Înlocuiești profilul editat cu profilul implicit al display-ului?')){$('csv').value=defaultProfile($('display').value);render();save();updateFlashButton()}});
 $('importcsv').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   try {const s=await f.text();parseCsv(s);$('csv').value=s;render();save()}
