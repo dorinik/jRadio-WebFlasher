@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>jRadio WebFlasher · SSD1322</title>
+  <title>jRadio WebFlasher · SSD1322 / SSD1309</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -18,15 +18,16 @@
     <section class="intro">
       <span class="eyebrow">ESP32-S3 · 16 MB Flash · 8 MB PSRAM</span>
       <h1>Programare jRadio direct din browser</h1>
-      <p>Profil pentru OLED SSD1322 256×64 și alte display-uri. Fără instalarea ESP-IDF sau esptool. Datele de configurare și firmware-ul ales rămân pe calculatorul tău.</p>
+      <p>Profiluri independente pentru OLED SSD1322 256×64 și SSD1309 128×64. Fără instalarea ESP-IDF sau esptool. Datele de configurare și firmware-ul ales rămân pe calculatorul tău.</p>
       <div class="stat"><span class="pill">v1.15.0 · bază stabilă</span><span class="pill">Web Serial · Chrome / Edge / Vivaldi</span><span class="pill">Firmware din arhivă locală</span></div>
     </section>
     <section class="card" id="hardware">
       <div class="head"><div><span class="eyebrow">01 · Configurare</span><h2>Hardware ESP32-S3</h2></div><span class="tag">N16R8 / N16R8V</span></div>
-      <p>Profilul de mai jos este pregătit pentru PCB-ul SSD1322. Modifică numai conexiunile diferite de placa fizică. Fișierul <code>board.csv</code> va fi introdus în partiția hardware la o instalare completă.</p>
+      <p>Alege profilul corespunzător display-ului. Modifică numai conexiunile diferite de placa fizică. Fișierul <code>board.csv</code> va fi introdus în partiția hardware la o instalare completă.</p>
       <div class="grid">
         <label>Tip display<select id="display">
           <option value="ssd1322_256_64">SSD1322 OLED · 256×64</option>
+          <option value="ssd1309_128_64">SSD1309 OLED · 128×64</option>
           <option value="st7796s_480_320">ST7796S · 480×320</option>
           <option value="st7796s_320_480">ST7796S · 320×480</option>
           <option value="ili9488_480_320">ILI9488 · 480×320</option>
@@ -57,7 +58,7 @@
     </section>
     <section class="card" id="flash">
       <div class="head"><div><span class="eyebrow">02 · Programare USB</span><h2>Firmware ESP32-S3</h2></div><span class="tag">Local · fără încărcare pe server</span></div>
-      <p>Descarcă arhiva <code>jradio-ssd1322-experimental.zip</code> din <a href="https://github.com/dorinik/jRadio-SSD1322/actions" target="_blank" rel="noopener">GitHub Actions (depozitul privat)</a>, apoi selecteaz-o aici. Arhiva trebuie să conțină <code>jradio.bin</code> și, pentru o instalare completă, celelalte imagini ESP-IDF.</p>
+      <p>Descarcă arhiva <code>jradio-ssd1322-experimental.zip</code> sau <code>jradio-ssd1309-experimental.zip</code> din <a href="https://github.com/dorinik/jRadio-SSD1322/actions" target="_blank" rel="noopener">GitHub Actions (depozitul privat)</a>, apoi selecteaz-o aici. Arhiva trebuie să conțină <code>jradio.bin</code> și, pentru o instalare completă, celelalte imagini ESP-IDF.</p>
       <label class="upload drop">Selectează arhiva firmware ZIP<input id="firmware" type="file" accept=".zip,application/zip"></label>
       <p id="fw-info" class="notice">Nu este selectată o arhivă firmware.</p>
       <div class="grid">
