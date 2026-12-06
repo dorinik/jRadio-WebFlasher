@@ -70,7 +70,7 @@ touch_int,none
 yandex_music,1
 dlna,1
 `;
-const defaultProfile = display => display === 'ssd1309_128_64' ? defaultCsv.replace('jRadio-SSD1322','jRadio-SSD1309').replace('display,ssd1322_256_64','display,ssd1309_128_64').replace('fm_i2s,0','fm_i2s,none') : defaultCsv;
+const defaultProfile = display => display === 'ssd1309_128_64' ? defaultCsv.replace('jRadio-SSD1322','jRadio-SSD1309').replace('display,ssd1322_256_64','display,ssd1309_128_64') : defaultCsv;
 const profileKey = display => 'jradio.flasher.profile.'+display;
 const pinFields = [
  ['spi2_sclk','Display SCLK'],['spi2_mosi','Display MOSI'],['tft_cs','Display CS'],['tft_dc','Display DC'],
@@ -183,7 +183,6 @@ for(const [id,enabled,disabled,defaults] of [
   const v=parseCsv(src);
   for(const [key,value] of Object.entries($(id).checked?enabled:disabled)) src=replaceField(src,key,value);
   if($(id).checked) for(const [key,value] of Object.entries(defaults)) if(!v[key]||v[key]==='none') src=replaceField(src,key,value);
-  if(id==='enable-fm' && $(id).checked && v.display==='ssd1309_128_64') src=replaceField(src,'fm_i2s','none');
   $('csv').value=src;render();save();updateFlashButton();
 });
 $('display').addEventListener('change',()=>{
