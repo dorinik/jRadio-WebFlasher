@@ -52,6 +52,9 @@
       <label class="agree"><input type="checkbox" id="enable-fm"> Activează FM</label>
       <div class="pins" id="pins-fm"></div>
       <p class="muted">FM utilizează I²C 0 și I2S 0. Bluetooth utilizează UART 1 și I2S 0. GPIO-urile magistralelor comune se configurează o singură dată.</p>
+      <h3>Buttons</h3>
+      <p class="muted">Sleep, Quick_menu, Prev, Next — none = Inactive.</p>
+      <div class="pins" id="pins-buttons"></div>
       <details class="advanced"><summary>Editor complet board.csv</summary><p class="muted">Toate opțiunile sunt editabile. Se validează înainte de programare.</p><textarea id="csv" spellcheck="false" rows="18"></textarea></details>
       <div class="actions"><button id="save" class="primary">Salvează profilul</button><button id="download" class="secondary">Descarcă board.csv</button><label class="upload small">Importă board.csv<input id="importcsv" type="file" accept=".csv,text/plain"></label><button id="restore" class="ghost">Revino la profilul PCB</button></div>
       <p id="hardware-status" class="notice" role="status" aria-live="polite"></p>

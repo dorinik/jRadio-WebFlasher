@@ -78,9 +78,11 @@ const pinFields = [
  ['i2s0_dout','I2S DOUT'],['i2s0_din','I2S DIN'],['uart1_tx','BT UART TX'],['uart1_rx','BT UART RX'],
  ['bt_din','BT I2S DIN'],['encoder_right','Encoder A'],['encoder_left','Encoder B'],['encoder_button','Encoder push'],
  ['i2c0_sda','I²C SDA'],['i2c0_scl','I²C SCL'],['spi3_sclk','SD SCLK'],['spi3_mosi','SD MOSI'],
- ['spi3_miso','SD MISO'],['sd_cs','SD CS'],['ir_receiver','IR'],['spdif_out','S/PDIF']
+ ['spi3_miso','SD MISO'],['sd_cs','SD CS'],['ir_receiver','IR'],['spdif_out','S/PDIF'],
+ ['button_sleep','Sleep'],['button_quick_menu','Quick_menu'],['button_prev','Prev'],['button_next','Next']
 ];
 const pinGroups = {
+  'pins-buttons': ['button_sleep','button_quick_menu','button_prev','button_next'],
   'pins-i2s': ['i2s0_bclk','i2s0_lrck','i2s0_dout'],
   'pins-bt': ['uart1_tx','uart1_rx','bt_din'],
   'pins-fm': ['i2c0_sda','i2c0_scl','i2s0_din']
@@ -120,6 +122,9 @@ function render() {
     const box=document.createElement('label');
     box.textContent=label;
     const input=document.createElement('input');
+    if(key.startsWith('button_')) {
+      input.placeholder='Inactive';
+    }
     input.type='text';input.value=v[key]??'none';input.dataset.key=key;
     input.addEventListener('change',()=>{
       $('csv').value=replaceField($('csv').value,key,input.value.trim());
@@ -136,12 +141,13 @@ function validate() {
     if(!v.display || !v.module) throw Error('Lipsesc display / module');
     if(v.spi2_sclk!=='12'||v.spi2_mosi!=='11') throw Error('SPI2 trebuie să folosească SCLK=12 și MOSI=11.');
     if(v.usb_dp!=='20'||v.usb_dm!=='19') throw Error('Pinii USB nativi sunt fixați la 20 și 19.');
-    const forbidden=new Set([26,27,28,29,30,31,32,33,34,35,36,37,43,44]);
+    const forbidden=new Set([19,20,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,43,44]);
     const used=new Map();
     for(const [key] of pinFields) {
       const value=v[key]; if(!value||value==='none'||value==='rst') continue;
       const n=Number(value);
       if(!Number.isInteger(n)||n<0||n>48||forbidden.has(n)) throw Error(key+': GPIO invalid sau rezervat: '+value);
+      if(key.startsWith('button_') && n===46) throw Error(key+': GPIO46 rezervat pentru acest profil');
       if(used.has(n)) throw Error('Conflict GPIO'+n+': '+used.get(n)+' / '+key);
       used.set(n,key);
     }
