@@ -37,6 +37,8 @@ button_quick_menu,none
 button_prev,none
 button_next,none
 buttons_pullups,1
+preset_keys_enabled,0
+preset_keys_address,0x20
 ir_receiver,1
 dac,pcm5102
 dac_i2s,0
@@ -116,6 +118,9 @@ function render() {
   $('boardname').value = v.board_name || '';
   $('enable-bt').checked=v.bluetooth==='jradio_bt';
   $('enable-fm').checked=v.fm_tuner==='rda5807';
+  $('enable-preset').checked=v.preset_keys_enabled==='1';
+  $('preset-address').value=v.preset_keys_address||'0x20';
+  $('preset-address').disabled=!$('enable-preset').checked;
   for(const id of ['pins',...Object.keys(pinGroups)]) $(id).replaceChildren();
   for(const [key,label] of pinFields) {
     const area=$(Object.keys(pinGroups).find(id=>pinGroups[id].includes(key))||'pins');
@@ -161,6 +166,9 @@ function validate() {
       requirePins(['i2c0_sda','i2c0_scl']);
       if(v.fm_i2s==='0') requirePins(['i2s0_din','i2s0_bclk','i2s0_lrck']);
     }
+    if(v.preset_keys_enabled && !['0','1'].includes(v.preset_keys_enabled)) throw Error('PCF8574: activare invalidă');
+    if(v.preset_keys_address && !/^0x2[0-7]$/.test(v.preset_keys_address)) throw Error('PCF8574: adresă invalidă');
+    if(v.preset_keys_enabled==='1') requirePins(['i2c0_sda','i2c0_scl']);
     const warning = v.display!=='ssd1322_256_64' ? 'Alt display: verifică absolut toate conexiunile înainte de instalare.' : '';
     status('hardware-status','Profil verificat. '+warning);
     return true;
@@ -179,6 +187,14 @@ function download(name,data,type) {
   const u=URL.createObjectURL(new Blob([data],{type}));
   const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
+$('enable-preset').addEventListener('change',()=>{
+  $('csv').value=replaceField($('csv').value,'preset_keys_enabled',$('enable-preset').checked?'1':'0');
+  if(!parseCsv($('csv').value).preset_keys_address) $('csv').value=replaceField($('csv').value,'preset_keys_address','0x20');
+  render();save();updateFlashButton();
+});
+$('preset-address').addEventListener('change',()=>{
+  $('csv').value=replaceField($('csv').value,'preset_keys_address',$('preset-address').value);save();updateFlashButton();
+});
 $('csv').value=localStorage.getItem('jradio.flasher.csv')||defaultCsv;
 try{render()}catch(e){$('csv').value=defaultCsv;render()}
 for(const [id,enabled,disabled,defaults] of [

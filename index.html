@@ -52,6 +52,10 @@
       <label class="agree"><input type="checkbox" id="enable-fm"> Activează FM</label>
       <div class="pins" id="pins-fm"></div>
       <p class="muted">FM utilizează I²C 0 și I2S 0. Bluetooth utilizează UART 1 și I2S 0. GPIO-urile magistralelor comune se configurează o singură dată.</p>
+      <h3>PCF8574 – Preset keyboard</h3>
+      <label class="agree"><input type="checkbox" id="enable-preset"> Activează tastatura 4×4</label>
+      <div class="grid"><label>Adresă I²C<select id="preset-address"><option value="0x20">0x20</option><option value="0x21">0x21</option><option value="0x22">0x22</option><option value="0x23">0x23</option><option value="0x24">0x24</option><option value="0x25">0x25</option><option value="0x26">0x26</option><option value="0x27">0x27</option></select></label></div>
+      <p class="muted">16 memorii · apăsare lungă 1000 ms · necesită firmware cu suport PCF8574.</p>
       <h3>Buttons</h3>
       <p class="muted">Sleep, Quick_menu, Prev, Next — none = Inactive.</p>
       <div class="pins" id="pins-buttons"></div>
