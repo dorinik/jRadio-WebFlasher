@@ -292,9 +292,10 @@ $('flash-btn').addEventListener('click',async()=>{
      (loaded.display && loaded.display!==parseCsv($('csv').value).display)||
      ($('mode').value==='install'&&!$('agree').checked))return;
   const full=$('mode').value==='install';
+  const withBoard=full||$('mode').value==='update-board';
   if(!confirm(full
     ? 'Instalarea completă suprascrie partițiile și configurația! Continui?'
-    : 'Scriere jradio.bin la 0x20000. Asigură-te că acesta este slotul activ al dispozitivului. Continui?'))return;
+    : withBoard ? 'Scriere jradio.bin și profil hardware board.csv. NVS și LittleFS rămân intacte. Continui?' : 'Scriere jradio.bin la 0x20000. Asigură-te că acesta este slotul activ al dispozitivului. Continui?'))return;
   const btn=$('flash-btn');btn.disabled=true;
   const progress=$('progress');progress.hidden=false;progress.value=0;
   $('log').textContent='';
@@ -312,6 +313,7 @@ $('flash-btn').addEventListener('click',async()=>{
         {name:'board.csv (JRBD)',address:0x12000,data:boardImage($('csv').value)});
       files.push({name:'littlefs.bin',address:0x820000,data:await selectedBin('littlefs.bin')});
     }
+    if(withBoard&&!full) files.push({name:'board.csv (JRBD)',address:0x12000,data:boardImage($('csv').value)});
     const total=files.reduce((sum,f)=>sum+f.data.length,0);
     const {ESPLoader}=await import('https://cdn.jsdelivr.net/npm/tasmota-webserial-esptool@7.3.10/+esm');
     await port.open({baudRate:115200});
@@ -352,6 +354,12 @@ $('flash-btn').addEventListener('click',async()=>{
         await stub.flashData(exact,written=>{
           progress.value=Math.round(100*(completed+offset+Math.min(written,part.byteLength))/total);
         },file.address+offset,true);
+      }
+      if(file.address===0x12000) {
+        const raw=await stub.readFlash(0x12000,0x1000);
+        const actual=raw instanceof Uint8Array?raw:new Uint8Array(raw);
+        if(file.data.some((byte,i)=>actual[i]!==byte))throw Error('Verificarea board.bin a eșuat.');
+        addLog('Profil hardware verificat: '+parseCsv(csvFromBoard(actual)).display);
       }
       completed+=file.data.length;
     }
