@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>jRadio WebFlasher · SSD1322 / SSD1309</title>
+  <title>jRadio WebFlasher · SSD1322 / SSD1309 / LCD4002</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -18,7 +18,7 @@
     <section class="intro">
       <span class="eyebrow">ESP32-S3 · 16 MB Flash · 8 MB PSRAM</span>
       <h1>Programare jRadio direct din browser</h1>
-      <p>Profiluri independente pentru OLED SSD1322 256×64 și SSD1309 128×64. Fără instalarea ESP-IDF sau esptool. Datele de configurare și firmware-ul ales rămân pe calculatorul tău.</p>
+      <p>Profiluri independente pentru OLED SSD1322 256×64 SSD1309 128×64 și LCD4002/3602 I²C (36 sau 40 caractere × 2). Fără instalarea ESP-IDF sau esptool. Datele de configurare și firmware-ul ales rămân pe calculatorul tău.</p>
       <div class="stat"><span class="pill">v1.15.0 · bază stabilă</span><span class="pill">Web Serial · Chrome / Edge / Vivaldi</span><span class="pill">Firmware din arhivă locală</span></div>
     </section>
     <section class="card" id="hardware">
@@ -28,6 +28,7 @@
         <label>Tip display<select id="display">
           <option value="ssd1322_256_64">SSD1322 OLED · 256×64</option>
           <option value="ssd1309_128_64">SSD1309 OLED · 128×64</option>
+          <option value="lcd4002_36_2">LCD4002 / 3602 · I²C · 36/40×2</option>
           <option value="st7796s_480_320">ST7796S · 480×320</option>
           <option value="st7796s_320_480">ST7796S · 320×480</option>
           <option value="ili9488_480_320">ILI9488 · 480×320</option>
@@ -40,6 +41,13 @@
           <option value="nv3007_428_142">NV3007 · 428×142</option>
         </select></label>
         <label>Nume placă<input id="boardname" type="text" value="jRadio-SSD1322" maxlength="60"></label>
+      </div>
+      <div id="lcd-options" hidden>
+        <div class="grid">
+          <label>Lățime vizibilă<select id="lcd-cols"><option value="36">36 caractere × 2 (3602)</option><option value="40">40 caractere × 2 (4002)</option></select></label>
+          <label>Adresă PCF8574 (I²C1)<select id="lcd-address"><option value="0x20">0x20</option><option value="0x21">0x21</option><option value="0x22">0x22</option><option value="0x23">0x23</option><option value="0x24">0x24</option><option value="0x25">0x25</option><option value="0x26">0x26</option><option value="0x27">0x27</option></select></label>
+        </div>
+        <p class="muted">Profil implicit: cablajul de test (SDA GPIO11, SCL GPIO12, adresa 0x27); I²C0 rămâne separat pentru FM și memorii. Pentru display-ul Winstar alimentat la 5 V, folosește convertor bidirecțional BSS138; nu conecta 5 V direct la GPIO.</p>
       </div>
       <div class="pinheading"><h3>Conexiuni GPIO</h3><span class="muted">„none” = neconectat; „rst” = reset comun</span></div>
       <div class="pins" id="pins"></div>
@@ -65,7 +73,7 @@
     </section>
     <section class="card" id="flash">
       <div class="head"><div><span class="eyebrow">02 · Programare USB</span><h2>Firmware ESP32-S3</h2></div><span class="tag">Local · fără încărcare pe server</span></div>
-      <p>Descarcă arhiva <code>jradio-ssd1322-experimental.zip</code> sau <code>jradio-ssd1309-experimental.zip</code> din <a href="https://github.com/dorinik/jRadio-SSD1322/actions" target="_blank" rel="noopener">GitHub Actions (depozitul privat)</a>, apoi selecteaz-o aici. Arhiva trebuie să conțină <code>jradio.bin</code> și, pentru o instalare completă, celelalte imagini ESP-IDF.</p>
+      <p>Descarcă arhiva <code>jradio-ssd1322-experimental.zip</code> , <code>jradio-ssd1309-experimental.zip</code> sau arhiva LCD4002 (alpha.4 sau mai nouă) din <a href="https://github.com/dorinik/jRadio-SSD1322/actions" target="_blank" rel="noopener">GitHub Actions (depozitul privat)</a>, apoi selecteaz-o aici. Arhiva trebuie să conțină <code>jradio.bin</code> și, pentru o instalare completă, celelalte imagini ESP-IDF.</p>
       <label class="upload drop">Selectează arhiva firmware ZIP<input id="firmware" type="file" accept=".zip,application/zip"></label>
       <p id="fw-info" class="notice">Nu este selectată o arhivă firmware.</p>
       <div class="grid">
@@ -75,6 +83,7 @@
           <option value="install">Instalare completă (bootloader, partiții, board.csv, aplicație și LittleFS)</option>
         </select></label>
       </div>
+      <p class="muted" id="lcd-mode-note" hidden>Pentru LCD, folosește Instalare completă la schimbarea display-ului (după backup). Pentru modificări pe același firmware LCD în slotul ota_0, opțiunea Aplicație + configurație hardware păstrează NVS și LittleFS. Lățimea vizibilă se aplică numai când se scrie profilul hardware. Dacă firmware-ul și Web UI au versiuni diferite, actualizează interfața din aceeași arhivă.</p>
       <div class="warning" id="install-warning" hidden><strong>Atenție!</strong> Instalarea completă suprascrie și sistemul de fișiere. Salvează în prealabil setările, Wi-Fi și posturile. Verifică atent profilul GPIO, versiunea pentru display și fișierul ZIP.
         <label class="agree"><input type="checkbox" id="agree"> Confirm că am făcut backup și accept suprascrierea partițiilor.</label>
       </div>

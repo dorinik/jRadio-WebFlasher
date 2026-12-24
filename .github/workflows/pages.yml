@@ -8,6 +8,7 @@ on:
       - 'app.js'
       - 'style.css'
       - 'README.md'
+      - 'tests/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -26,6 +27,8 @@ jobs:
     steps:
       - name: Checkout site
         uses: actions/checkout@v4
+      - name: Verify display profiles and board image
+        run: node tests/lcd_profiles.cjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload static site

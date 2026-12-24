@@ -1,4 +1,4 @@
-# jRadio WebFlasher — ESP32-S3 / SSD1322
+# jRadio WebFlasher — ESP32-S3 / SSD1322 / SSD1309 / LCD4002
 
 Interfață independentă în limba română pentru configurarea GPIO și programarea jRadio dintr-un browser compatibil cu Web Serial.
 
@@ -29,3 +29,7 @@ Biblioteci browser încărcate la utilizare:
 - [tasmota-webserial-esptool](https://www.npmjs.com/package/tasmota-webserial-esptool) pentru interfața serială ESP32.
 
 Site-ul verifică versiunile publicate de autor folosind API-ul public GitHub. Nu efectuează actualizări automate.
+
+
+## LCD4002 / 3602 (experimental)
+Alege LCD4002/3602 și lățimea vizibilă 36 ori 40 de caractere pe rând. Același firmware LCD, începând cu alpha.4, citește cheia `lcd_visible_cols` din board.csv (36 dacă lipsește). Profilul implicit este cel de test cu SDA GPIO11, SCL GPIO12 pe I²C1, PCF8574 0x27; I²C0 rămâne dedicat celorlalte dispozitive. Profilurile grafice rămân independente în browser. Folosește instalarea completă la trecerea de la alt display, după backup; modificarea lățimii necesită scrierea partiției board. Nu alimenta intrările ESP32 la 5 V.
