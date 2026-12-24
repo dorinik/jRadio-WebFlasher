@@ -2,7 +2,8 @@
    firmware archives are selected locally and written only to a chosen serial port.
    Compatible with the jRadio board.csv / JRBD v1 partition format. */
 const $ = id => document.getElementById(id);
-const baseVersion = '1.15.0';
+const baseVersion = '1.18.1';
+const btBaseVersion = '1.2.7';
 const defaultCsv = String.raw`# key,value
 board_format,1
 board_name,jRadio-SSD1322
@@ -495,19 +496,90 @@ $('flash-btn').addEventListener('click',async()=>{
     updateFlashButton();
   }
 });
-$('check').addEventListener('click',async()=>{
-  const b=$('check');b.disabled=true;status('version-status','Verific ultima versiune stabilă a autorului…');
+/* Upstream versions are independent of the selected display. The BT
+   project publishes its actual firmware version in main/version.h; it
+   has tags but no GitHub Releases. Read the authoritative version there. */
+function versionParts(value) {
+  const match=/^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(value).trim());
+  if(!match) throw Error('Format versiune necunoscut');
+  const parts=match.slice(1).map(Number);
+  if(!parts.every(Number.isSafeInteger)) throw Error('Format versiune necunoscut');
+  return parts;
+}
+function compareVersions(a,b) {
+  const av=versionParts(a),bv=versionParts(b);
+  for(let i=0;i<3;i++) if(av[i]!==bv[i]) return av[i]>bv[i]?1:-1;
+  return 0;
+}
+function btVersionFromHeader(header) {
+  const fields=['MAJOR','MINOR','BUILD'].map(part=>{
+    const re=new RegExp('^\\s*#\\s*define\\s+JBT_FW_'+part+'\\s+(\\d+)[uUlL]*\\b','m');
+    const m=re.exec(header);
+    if(!m) throw Error('Versiune jRadio-BT nedetectată în version.h');
+    return m[1];
+  });
+  const result=fields.join('.');
+  versionParts(result);
+  return result;
+}
+const versionSources=[
+  {
+    key:'jradio',base:baseVersion,
+    endpoint:'https://api.github.com/repos/jmper-ha/jradio/releases/latest',
+    source:'https://github.com/jmper-ha/jradio/releases/latest',
+    async read(response) {
+      const data=await response.json();
+      if(data.draft||data.prerelease) throw Error('Versiunea nu este stabilă');
+      const v=data.tag_name;
+      versionParts(v);
+      return {version:v,href:'https://github.com/jmper-ha/jradio/releases/tag/'+encodeURIComponent(v)};
+    }
+  },
+  {
+    key:'bt',base:btBaseVersion,
+    endpoint:'https://raw.githubusercontent.com/jmper-ha/jradio-bt/main/main/version.h',
+    source:'https://github.com/jmper-ha/jradio-bt/blob/main/main/version.h',
+    async read(response) {
+      return {version:btVersionFromHeader(await response.text()),
+        href:'https://github.com/jmper-ha/jradio-bt/blob/main/main/version.h'};
+    }
+  }
+];
+function renderVersion(source,version,href,message,kind) {
+  const link=$('latest-'+source.key),label=$('state-'+source.key);
+  link.textContent=version;
+  link.href=href||source.source;
+  link.className='version-latest'+(kind==='new'?' version-new':'');
+  label.textContent=message;
+  label.className='version-state'+(kind?' version-'+kind:'');
+}
+async function checkVersions() {
+  const button=$('check');
+  if(button.disabled)return;
+  button.disabled=true;
+  status('version-status','Se verifică pe GitHub…');
   try {
-    const res=await fetch('https://api.github.com/repos/jmper-ha/jradio/releases/latest',
-      {cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
-    if(!res.ok)throw Error('GitHub API HTTP '+res.status);
-    const v=(await res.json()).tag_name;
-    const parse=s=>{const m=/^v?(\d+)\.(\d+)\.(\d+)$/.exec(s);return m?m.slice(1).map(Number):null;};
-    const latest=parse(v),base=parse(baseVersion);
-    if(!latest)throw Error('Versiune necunoscută: '+v);
-    const newer=latest.some((n,i)=>n!==base[i]&&latest.slice(0,i).every((x,k)=>x===base[k])&&n>base[i]);
-    status('version-status','Baza fork: v'+baseVersion+' · Ultima versiune stabilă: '+v+
-      (newer?' · Este disponibilă o versiune nouă; integrarea SSD1322 trebuie adaptată înainte de instalare.':' · Nu există versiune stabilă mai nouă.'));
-  }catch(e){status('version-status','Nu am putut verifica GitHub: '+e.message);}
-  finally{b.disabled=false}
-});
+    await Promise.all(versionSources.map(async source=>{
+      renderVersion(source,'Se verifică…',source.source,'','');
+      try {
+        const response=await fetch(source.endpoint,{
+          cache:'no-store',
+          signal:AbortSignal.timeout(10000),
+          headers:source.key==='jradio'?{Accept:'application/vnd.github+json'}:{}
+        });
+        if(!response.ok) throw Error('HTTP '+response.status);
+        const latest=await source.read(response);
+        const cmp=compareVersions(latest.version,source.base);
+        renderVersion(source,'v'+versionParts(latest.version).join('.'),latest.href,
+          cmp>0?'Versiune nouă disponibilă':cmp===0?'La zi':'Versiune locală mai nouă',
+          cmp>0?'new':cmp===0?'current':'');
+      } catch(error) {
+        renderVersion(source,'Indisponibil',source.source,'Verificare nereușită ('+(error.message||'GitHub')+')','error');
+      }
+    }));
+    status('version-status','Ultima verificare: '+new Date().toLocaleString('ro-RO'));
+  } finally {button.disabled=false;}
+}
+for(const source of versionSources) status('base-'+source.key,'v'+source.base);
+$('check').addEventListener('click',checkVersions);
+checkVersions();

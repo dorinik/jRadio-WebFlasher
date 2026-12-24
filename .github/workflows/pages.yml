@@ -28,7 +28,9 @@ jobs:
       - name: Checkout site
         uses: actions/checkout@v4
       - name: Verify display profiles and board image
-        run: node tests/lcd_profiles.cjs
+        run: |
+          node tests/lcd_profiles.cjs
+          node tests/upstream_versions.cjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload static site

@@ -28,7 +28,7 @@ Biblioteci browser încărcate la utilizare:
 - [JSZip](https://stuk.github.io/jszip/) pentru citirea arhivei locale;
 - [tasmota-webserial-esptool](https://www.npmjs.com/package/tasmota-webserial-esptool) pentru interfața serială ESP32.
 
-Site-ul verifică versiunile publicate de autor folosind API-ul public GitHub. Nu efectuează actualizări automate.
+Secțiunea 03 verifică automat la încărcare și la cerere ultimele versiuni ale autorului: jRadio prin GitHub Releases (ultima versiune stabilă), jRadio-BT prin `main/version.h` (versiunea declarată de firmware). Compară cu baza integrată jRadio v1.18.1 și modulul Bluetooth testat v1.2.7; numai o versiune mai nouă este marcată cu roșu. Eșecurile verificărilor sunt raportate separat. Nu efectuează actualizări automate.
 
 
 ## LCD4002 / 3602 (experimental)

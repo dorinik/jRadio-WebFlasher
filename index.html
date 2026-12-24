@@ -19,7 +19,7 @@
       <span class="eyebrow">ESP32-S3 · 16 MB Flash · 8 MB PSRAM</span>
       <h1>Programare jRadio direct din browser</h1>
       <p>Profiluri independente pentru OLED SSD1322 256×64 SSD1309 128×64 și LCD4002/3602 I²C (36 sau 40 caractere × 2). Fără instalarea ESP-IDF sau esptool. Datele de configurare și firmware-ul ales rămân pe calculatorul tău.</p>
-      <div class="stat"><span class="pill">v1.15.0 · bază stabilă</span><span class="pill">Web Serial · Chrome / Edge / Vivaldi</span><span class="pill">Firmware din arhivă locală</span></div>
+      <div class="stat"><span class="pill">v1.18.1 · bază integrată</span><span class="pill">Web Serial · Chrome / Edge / Vivaldi</span><span class="pill">Firmware din arhivă locală</span></div>
     </section>
     <section class="card" id="hardware">
       <div class="head"><div><span class="eyebrow">01 · Configurare</span><h2>Hardware ESP32-S3</h2></div><span class="tag">N16R8 / N16R8V</span></div>
@@ -94,8 +94,24 @@
     </section>
     <section class="card" id="upstream">
       <div class="head"><div><span class="eyebrow">03 · Versiuni</span><h2>Actualizări de la autor</h2></div><button id="check" class="secondary">Verifică pe GitHub</button></div>
-      <p id="version-status" class="notice" role="status" aria-live="polite">Baza integrată în fork: <strong>jRadio v1.15.0</strong>.</p>
-      <p class="muted">Verificăm doar existența versiunilor noi la <a href="https://github.com/jmper-ha/jradio/releases" target="_blank" rel="noopener">jmper-ha/jradio</a>. Nu instalăm automat firmware-ul original: acesta nu conține neapărat suport SSD1322.</p>
+      <div class="version-grid" aria-live="polite">
+        <article class="version-card">
+          <h3>jRadio</h3>
+          <div class="version-label">Bază integrată: <strong id="base-jradio">v1.18.1</strong></div>
+          <div class="version-label">Ultima versiune stabilă a autorului</div>
+          <a class="version-latest" id="latest-jradio" href="https://github.com/jmper-ha/jradio/releases/latest" target="_blank" rel="noopener">Se verifică…</a>
+          <span class="version-state" id="state-jradio"></span>
+        </article>
+        <article class="version-card">
+          <h3>jRadio-BT</h3>
+          <div class="version-label">Versiune de referință testată: <strong id="base-bt">v1.2.7</strong></div>
+          <div class="version-label">Ultima versiune declarată de autor</div>
+          <a class="version-latest" id="latest-bt" href="https://github.com/jmper-ha/jradio-bt/blob/main/main/version.h" target="_blank" rel="noopener">Se verifică…</a>
+          <span class="version-state" id="state-bt"></span>
+        </article>
+      </div>
+      <p id="version-status" class="muted" role="status" aria-live="polite">Se verifică pe GitHub…</p>
+      <p class="muted">Versiunile noi sunt marcate cu roșu. Apasă pe numărul versiunii pentru sursa GitHub. Verificarea se face automat la deschiderea paginii și manual prin buton. Firmware-ul original nu se instalează automat; trebuie verificată compatibilitatea cu display-ul și modulul Bluetooth.</p>
     </section>
     <footer>Interfață independentă pentru proiectul <a href="https://github.com/dorinik/jRadio-SSD1322">jRadio-SSD1322</a>. Proiectul original: <a href="https://github.com/jmper-ha/jradio">jmper-ha/jradio</a>. Firmware-ul nu este găzduit pe acest site.</footer>
   </main>
