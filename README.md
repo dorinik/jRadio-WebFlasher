@@ -31,5 +31,7 @@ Biblioteci browser încărcate la utilizare:
 Secțiunea 03 verifică automat la încărcare și la cerere ultimele versiuni ale autorului: jRadio prin GitHub Releases (ultima versiune stabilă), jRadio-BT prin `main/version.h` (versiunea declarată de firmware). Compară cu baza integrată jRadio v1.18.1 și modulul Bluetooth testat v1.2.7; numai o versiune mai nouă este marcată cu roșu. Eșecurile verificărilor sunt raportate separat. Nu efectuează actualizări automate.
 
 
-## LCD4002 / 3602 (experimental)
+## LCD4002 / 3602 (software stabil v1.18.1)
+
+[Descarcă firmware-ul stabil LCD4002/3602](https://github.com/dorinik/jRadio-SSD1322/releases/tag/lcd4002_v1.18.1-stable). Arhiva conține exact binarele alpha.4 validate cu ambele lățimi, fără recompilare. Alimentarea nominală de 5 V prin convertorul bidirecțional BSS138 rămâne de validat; testarea actuală a fost la 3,3 V.
 Alege LCD4002/3602 și lățimea vizibilă 36 ori 40 de caractere pe rând. Același firmware LCD, începând cu alpha.4, citește cheia `lcd_visible_cols` din board.csv (36 dacă lipsește). Profilul implicit este cel de test cu SDA GPIO11, SCL GPIO12 pe I²C1, PCF8574 0x27; I²C0 rămâne dedicat celorlalte dispozitive. Profilurile grafice rămân independente în browser. Folosește instalarea completă la trecerea de la alt display, după backup; modificarea lățimii necesită scrierea partiției board. Nu alimenta intrările ESP32 la 5 V.
