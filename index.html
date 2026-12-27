@@ -19,7 +19,7 @@
       <span class="eyebrow">ESP32-S3 · 16 MB Flash · 8 MB PSRAM</span>
       <h1>Programare jRadio direct din browser</h1>
       <p>Profiluri independente pentru OLED SSD1322 256×64 SSD1309 128×64 și LCD4002/3602 I²C (36 sau 40 caractere × 2). Fără instalarea ESP-IDF sau esptool. Datele de configurare și firmware-ul ales rămân pe calculatorul tău.</p>
-      <div class="stat"><span class="pill">v1.18.1 · bază integrată</span><span class="pill">Web Serial · Chrome / Edge / Vivaldi</span><span class="pill">Firmware din arhivă locală</span></div>
+      <div class="stat"><span class="pill">OLED v1.18.1 · LCD v1.19.0</span><span class="pill">Web Serial · Chrome / Edge / Vivaldi</span><span class="pill">Firmware din arhivă locală</span></div>
     </section>
     <section class="card" id="hardware">
       <div class="head"><div><span class="eyebrow">01 · Configurare</span><h2>Hardware ESP32-S3</h2></div><span class="tag">N16R8 / N16R8V</span></div>
@@ -73,7 +73,7 @@
     </section>
     <section class="card" id="flash">
       <div class="head"><div><span class="eyebrow">02 · Programare USB</span><h2>Firmware ESP32-S3</h2></div><span class="tag">Local · fără încărcare pe server</span></div>
-      <p>Alege arhiva ZIP stabilă corespunzătoare display-ului: <a href="https://github.com/dorinik/jRadio-SSD1322/releases/tag/ssd1322_v1.18.1-stable" target="_blank" rel="noopener">SSD1322</a>, <a href="https://github.com/dorinik/jRadio-SSD1322/releases/tag/ssd1309_v1.18.1-stable" target="_blank" rel="noopener">SSD1309</a> sau <a href="https://github.com/dorinik/jRadio-SSD1322/releases/tag/lcd4002_v1.18.1-stable" target="_blank" rel="noopener">LCD4002/3602</a> (v1.18.1, depozit privat). Arhivele de test rămân disponibile în <a href="https://github.com/dorinik/jRadio-SSD1322/actions" target="_blank" rel="noopener">GitHub Actions</a>. Arhiva trebuie să conțină <code>jradio.bin</code> și, pentru o instalare completă, celelalte imagini ESP-IDF.</p>
+      <p>Alege arhiva ZIP stabilă corespunzătoare display-ului: <a href="https://github.com/dorinik/jRadio-SSD1322/releases/tag/ssd1322_v1.18.1-stable" target="_blank" rel="noopener">SSD1322</a>, <a href="https://github.com/dorinik/jRadio-SSD1322/releases/tag/ssd1309_v1.18.1-stable" target="_blank" rel="noopener">SSD1309</a> sau <a href="https://github.com/dorinik/jRadio-SSD1322/releases/tag/lcd4002_v1.19.0-stable" target="_blank" rel="noopener">LCD4002/3602</a> (OLED v1.18.1 / LCD v1.19.0, depozit privat). Arhivele de test rămân disponibile în <a href="https://github.com/dorinik/jRadio-SSD1322/actions" target="_blank" rel="noopener">GitHub Actions</a>. Arhiva trebuie să conțină <code>jradio.bin</code> și, pentru o instalare completă, celelalte imagini ESP-IDF.</p>
       <label class="upload drop">Selectează arhiva firmware ZIP<input id="firmware" type="file" accept=".zip,application/zip"></label>
       <p id="fw-info" class="notice">Nu este selectată o arhivă firmware.</p>
       <div class="grid">
@@ -97,7 +97,7 @@
       <div class="version-grid" aria-live="polite">
         <article class="version-card">
           <h3>jRadio</h3>
-          <div class="version-label">Bază integrată: <strong id="base-jradio">v1.18.1</strong></div>
+          <div class="version-label">Bază OLED: <strong id="base-jradio">v1.18.1</strong> · LCD: <strong>v1.19.0</strong></div>
           <div class="version-label">Ultima versiune stabilă a autorului</div>
           <a class="version-latest" id="latest-jradio" href="https://github.com/jmper-ha/jradio/releases/latest" target="_blank" rel="noopener">Se verifică…</a>
           <span class="version-state" id="state-jradio"></span>
