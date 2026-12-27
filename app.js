@@ -2,7 +2,7 @@
    firmware archives are selected locally and written only to a chosen serial port.
    Compatible with the jRadio board.csv / JRBD v1 partition format. */
 const $ = id => document.getElementById(id);
-const baseVersion = '1.18.1';
+const baseVersion = '1.19.0';
 const btBaseVersion = '1.2.7';
 const defaultCsv = String.raw`# key,value
 board_format,1
