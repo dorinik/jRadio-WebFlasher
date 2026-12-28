@@ -74,6 +74,10 @@ yandex_music,1
 dlna,1
 `;
 const LCD_DISPLAY = 'lcd4002_36_2';
+const MINI_DISPLAY = 'lcd1602_16_2';
+const isLCD = display => display===LCD_DISPLAY || display===MINI_DISPLAY;
+const defaultLCDWidth = display => display===MINI_DISPLAY ? '16' : '36';
+const lcdWidthValid = (display,width) => display===MINI_DISPLAY ? width==='16' : display===LCD_DISPLAY && ['36','40'].includes(width);
 const lcdDefaultCsv = String.raw`# key,value
 board_format,1
 board_name,jRadio-LCD4002 Bench
@@ -149,7 +153,8 @@ lcd_visible_cols,36
 `;
 const lcdPins = [['lcd_i2c_sda','LCD I²C1 SDA'],['lcd_i2c_scl','LCD I²C1 SCL']];
 const spiDisplayPins = new Set(['spi2_sclk','spi2_mosi','tft_cs','tft_dc','tft_reset','tft_backlight']);
-const defaultProfile = display => display === LCD_DISPLAY ? lcdDefaultCsv : display === 'ssd1309_128_64' ? defaultCsv.replace('jRadio-SSD1322','jRadio-SSD1309').replace('display,ssd1322_256_64','display,ssd1309_128_64') : defaultCsv;
+const miniDefaultCsv = lcdDefaultCsv.replace('jRadio-LCD4002 Bench','jRadio-LCD1602 Bench').replace('module,esp32s3_n16r8','module,esp32s3_n16r8v').replace('display,lcd4002_36_2','display,lcd1602_16_2').replace('lcd_visible_cols,36','lcd_visible_cols,16');
+const defaultProfile = display => display === MINI_DISPLAY ? miniDefaultCsv : display === LCD_DISPLAY ? lcdDefaultCsv : display === 'ssd1309_128_64' ? defaultCsv.replace('jRadio-SSD1322','jRadio-SSD1309').replace('display,ssd1322_256_64','display,ssd1309_128_64') : defaultCsv;
 const profileKey = display => 'jradio.flasher.profile.'+display;
 const pinFields = [
  ['spi2_sclk','Display SCLK'],['spi2_mosi','Display MOSI'],['tft_cs','Display CS'],['tft_dc','Display DC'],
@@ -167,7 +172,7 @@ const pinGroups = {
   'pins-fm': ['i2c0_sda','i2c0_scl','i2s0_din']
 };
 function activePinFields(v) {
-  return v.display === LCD_DISPLAY ? [...lcdPins,...pinFields.filter(([key])=>!spiDisplayPins.has(key)),['amp_enable','Amplifier enable']] : pinFields;
+  return isLCD(v.display) ? [...lcdPins,...pinFields.filter(([key])=>!spiDisplayPins.has(key)),['amp_enable','Amplifier enable']] : pinFields;
 }
 let loaded = null;
 const status = (id, message) => { $(id).textContent = message; };
@@ -195,9 +200,11 @@ function replaceField(src,key,value) {
 function render() {
   const v=parseCsv($('csv').value);
   $('display').value = v.display || 'ssd1322_256_64';
-  const lcd=v.display===LCD_DISPLAY;
+  const lcd=isLCD(v.display);
   $('lcd-options').hidden=!lcd;
-  $('lcd-cols').value=v.lcd_visible_cols||'36';
+  $('lcd-cols').value=v.lcd_visible_cols||defaultLCDWidth(v.display);
+  $('lcd-cols').disabled=v.display===MINI_DISPLAY;
+  $('lcd-width16').hidden=v.display!==MINI_DISPLAY;
   $('lcd-address').value=v.lcd_i2c_address||'0x27';
   $('boardname').value = v.board_name || '';
   $('enable-bt').checked=v.bluetooth==='jradio_bt';
@@ -228,8 +235,8 @@ function validate() {
     const v=parseCsv($('csv').value);
     if(v.board_format!=='1') throw Error('board_format trebuie să fie 1');
     if(!v.display || !v.module) throw Error('Lipsesc display / module');
-    const lcd=v.display===LCD_DISPLAY;
-    if(lcd && !['36','40'].includes(v.lcd_visible_cols||'36')) throw Error('LCD: alege 36 sau 40 coloane.');
+    const lcd=isLCD(v.display);
+    if(lcd && !lcdWidthValid(v.display,v.lcd_visible_cols||defaultLCDWidth(v.display))) throw Error('LCD: lățime incompatibilă cu display-ul selectat.');
     if(lcd && !/^0x2[0-7]$/.test(v.lcd_i2c_address||'')) throw Error('LCD: adresă I²C invalidă.');
     if(!lcd && (v.spi2_sclk!=='12'||v.spi2_mosi!=='11')) throw Error('SPI2 trebuie să folosească SCLK=12 și MOSI=11.');
     if(v.usb_dp!=='20'||v.usb_dm!=='19') throw Error('Pinii USB nativi sunt fixați la 20 și 19.');
@@ -258,7 +265,7 @@ function validate() {
     if(v.preset_keys_enabled && !['0','1'].includes(v.preset_keys_enabled)) throw Error('PCF8574: activare invalidă');
     if(v.preset_keys_address && !/^0x2[0-7]$/.test(v.preset_keys_address)) throw Error('PCF8574: adresă invalidă');
     if(v.preset_keys_enabled==='1') requirePins(['i2c0_sda','i2c0_scl']);
-    const warning = lcd ? 'LCD I²C1, '+(v.lcd_visible_cols||'36')+'×2. Alimentare display conform fișei tehnice; pentru 5 V folosește convertor bidirecțional.' : v.display!=='ssd1322_256_64' ? 'Alt display: verifică absolut toate conexiunile înainte de instalare.' : '';
+    const warning = lcd ? 'LCD I²C1, '+(v.lcd_visible_cols||defaultLCDWidth(v.display))+'×2. Alimentare display conform fișei tehnice; pentru 5 V folosește convertor bidirecțional.' : v.display!=='ssd1322_256_64' ? 'Alt display: verifică absolut toate conexiunile înainte de instalare.' : '';
     status('hardware-status','Profil verificat. '+warning);
     return true;
   } catch(e) {
@@ -268,7 +275,8 @@ function validate() {
 }
 function save() {
   if(!validate()) return;
-  if(parseCsv($('csv').value).display===LCD_DISPLAY && !parseCsv($('csv').value).lcd_visible_cols) $('csv').value=replaceField($('csv').value,'lcd_visible_cols','36');
+  const v=parseCsv($('csv').value);
+  if(isLCD(v.display) && !v.lcd_visible_cols) $('csv').value=replaceField($('csv').value,'lcd_visible_cols',defaultLCDWidth(v.display));
   localStorage.setItem('jradio.flasher.csv', $('csv').value);
   localStorage.setItem(profileKey(parseCsv($('csv').value).display), $('csv').value);
   status('hardware-status','Profil salvat în acest browser.');
@@ -307,10 +315,10 @@ $('display').addEventListener('change',()=>{
   const previous=parseCsv($('csv').value).display;
   const next=$('display').value;
   localStorage.setItem(profileKey(previous),$('csv').value);
-  let src=localStorage.getItem(profileKey(next)) || (['ssd1322_256_64','ssd1309_128_64',LCD_DISPLAY].includes(next) ? defaultProfile(next) : replaceField($('csv').value,'display',next));
+  let src=localStorage.getItem(profileKey(next)) || (['ssd1322_256_64','ssd1309_128_64',LCD_DISPLAY,MINI_DISPLAY].includes(next) ? defaultProfile(next) : replaceField($('csv').value,'display',next));
   $('csv').value=src;
   $('agree').checked=false;
-  if(next===LCD_DISPLAY) { $('mode').value='install'; $('install-warning').hidden=false; }
+  if(isLCD(next)) { $('mode').value='install'; $('install-warning').hidden=false; }
   save();render();updateFlashButton();
 });
 $('boardname').addEventListener('change',()=>{
@@ -326,7 +334,7 @@ $('importcsv').addEventListener('change',async e=>{
   catch(error){status('hardware-status','Import nereușit: '+error.message)}
 });
 const isSerial=!!navigator.serial && !/Firefox\//.test(navigator.userAgent);
-if(parseCsv($('csv').value).display===LCD_DISPLAY) { $('mode').value='install'; $('install-warning').hidden=false; }
+if(isLCD(parseCsv($('csv').value).display)) { $('mode').value='install'; $('install-warning').hidden=false; }
 status('serial-status',isSerial?'Web Serial disponibil':'Deschide pagina în Chrome/Edge/Vivaldi cu Web Serial.');
 $('mode').addEventListener('change',()=>{
   $('install-warning').hidden=$('mode').value!=='install';
@@ -338,10 +346,10 @@ function updateFlashButton() {
   try {
     const v=parseCsv($('csv').value);
     match=!!loaded && (!loaded.display || loaded.display===v.display);
-    if(v.display===LCD_DISPLAY) {
-      match=match && loaded.display===LCD_DISPLAY && loaded.lcdWidth && $('mode').value!=='update';
+    if(isLCD(v.display)) {
+      match=match && loaded.display===v.display && loaded.lcdWidth && $('mode').value!=='update';
     }
-    $('lcd-mode-note').hidden=v.display!==LCD_DISPLAY;
+    $('lcd-mode-note').hidden=!isLCD(v.display);
   } catch(e) { /* invalid CSV: keep flashing disabled */ }
   $('flash-btn').disabled=!isSerial||!match||!validate()||($('mode').value==='install'&&!$('agree').checked);
 }
@@ -367,12 +375,12 @@ $('firmware').addEventListener('change',async()=>{
     if(!app) throw Error('Arhiva nu conține jradio.bin.');
     const baked=board ? parseCsv(csvFromBoard(await board.async('uint8array'))) : {};
     const bakedDisplay=baked.display||null;
-    const lcdWidth=['36','40'].includes(baked.lcd_visible_cols);
+    const lcdWidth=lcdWidthValid(bakedDisplay,baked.lcd_visible_cols);
     const expected=$('display').value;
     if(bakedDisplay && bakedDisplay!==expected)
       throw Error('Firmware compilat pentru '+bakedDisplay+', dar ai selectat '+expected+'. Nu programa cu profil incompatibil.');
-    if(expected===LCD_DISPLAY && (bakedDisplay!==LCD_DISPLAY || !lcdWidth))
-      throw Error('LCD: folosește arhiva LCD4002 alpha.4 sau mai nouă, cu suport 36/40 coloane.');
+    if(isLCD(expected) && (bakedDisplay!==expected || !lcdWidth))
+      throw Error('LCD: folosește arhiva dedicată display-ului, cu board.bin și lățime compatibilă.');
     loaded={zip,name:file.name,display:bakedDisplay,lcdWidth};
     status('fw-info','Arhivă pregătită: '+file.name+' · display firmware: '+(bakedDisplay||'necunoscut')+'.');
   } catch(e) {status('fw-info','Eroare: '+e.message)}
@@ -388,7 +396,7 @@ function crc32(buf) {
 }
 function boardImage(csv) {
   const profile=parseCsv(csv);
-  if(profile.display===LCD_DISPLAY && !profile.lcd_visible_cols) csv=replaceField(csv,'lcd_visible_cols','36');
+  if(isLCD(profile.display) && !profile.lcd_visible_cols) csv=replaceField(csv,'lcd_visible_cols',defaultLCDWidth(profile.display));
   const bytes=new TextEncoder().encode(csv);
   if(bytes.length>4080) throw Error('board.csv depășește 4080 octeți.');
   const result=new Uint8Array(16+bytes.length);
@@ -405,7 +413,7 @@ async function selectedBin(name,archive=loaded) {
 }
 $('flash-btn').addEventListener('click',async()=>{
   if(!loaded||!validate()||!isSerial||
-     (parseCsv($('csv').value).display===LCD_DISPLAY && (loaded.display!==LCD_DISPLAY || !loaded.lcdWidth || $('mode').value==='update'))||
+     (isLCD(parseCsv($('csv').value).display) && (loaded.display!==parseCsv($('csv').value).display || !loaded.lcdWidth || $('mode').value==='update'))||
      (loaded.display && loaded.display!==parseCsv($('csv').value).display)||
      ($('mode').value==='install'&&!$('agree').checked))return;
   const full=$('mode').value==='install';
@@ -479,7 +487,7 @@ $('flash-btn').addEventListener('click',async()=>{
         const actual=raw instanceof Uint8Array?raw:new Uint8Array(raw);
         if(file.data.some((byte,i)=>actual[i]!==byte))throw Error('Verificarea board.bin a eșuat.');
         const written=parseCsv(csvFromBoard(actual));
-        addLog('Profil hardware verificat: '+written.display+(written.display===LCD_DISPLAY?' · '+(written.lcd_visible_cols||'36')+'×2':''));
+        addLog('Profil hardware verificat: '+written.display+(isLCD(written.display)?' · '+(written.lcd_visible_cols||defaultLCDWidth(written.display))+'×2':''));
       }
       completed+=file.data.length;
     }
