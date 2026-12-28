@@ -37,6 +37,8 @@ Secțiunea 03 verifică automat la încărcare și la cerere ultimele versiuni a
 Alege LCD4002/3602 și lățimea vizibilă 36 ori 40 de caractere pe rând. Același firmware LCD, începând cu alpha.4, citește cheia `lcd_visible_cols` din board.csv (36 dacă lipsește). Profilul implicit este cel de test cu SDA GPIO11, SCL GPIO12 pe I²C1, PCF8574 0x27; I²C0 rămâne dedicat celorlalte dispozitive. Profilurile grafice rămân independente în browser. Folosește instalarea completă la trecerea de la alt display, după backup; modificarea lățimii necesită scrierea partiției board. Nu alimenta intrările ESP32 la 5 V.
 
 
-## LCD1602 experimental
+## LCD1602 16×2 stable
+
+[Descarcă firmware-ul stabil LCD1602](https://github.com/dorinik/jRadio-SSD1322/releases/tag/lcd1602_v1.19.0-stable). Arhiva este identică cu alpha.1 validat: instalare completă, toate sursele și derularea textului.
 
 Profil separat `lcd1602_16_2`, lățime fixă 16, PCF8574T I²C1 GPIO11/12, 0x27. Folosește numai firmware-ul dedicat LCD1602 (nu arhiva 36/40). Alimentarea la 5 V necesită convertor I²C bidirecțional către ESP32.
