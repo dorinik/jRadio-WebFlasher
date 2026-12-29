@@ -220,6 +220,9 @@ function render() {
     const input=document.createElement('input');
     if(key.startsWith('button_')) {
       input.placeholder='Inactive';
+    } else if(key==='bt_din') {
+      input.placeholder='GPIO (ex. 38) sau none';
+      input.title='GPIO: audio prin S3, cu procesare de ton; none: audio direct către DAC';
     }
     input.type='text';input.value=v[key]??'none';input.dataset.key=key;
     input.addEventListener('change',()=>{
@@ -255,7 +258,10 @@ function validate() {
     if(lcd) requirePins(['lcd_i2c_sda','lcd_i2c_scl']);
     if(v.bluetooth==='jradio_bt') {
       if(v.bt_uart!=='1'||v.bt_i2s!=='0') throw Error('Profilul Bluetooth folosește UART 1 și I2S 0.');
-      requirePins([...pinGroups['pins-bt'],...pinGroups['pins-i2s']]);
+      requirePins(['uart1_tx','uart1_rx',...pinGroups['pins-i2s']]);
+      // DIN is optional with a shared-data DAC such as PCM5102.
+      // Keep requiring it for DAC configurations that cannot play direct BT audio.
+      if ((v.bt_din && v.bt_din!=='none') || v.dac==='ssm3582' || v.dac==='none') requirePins(['bt_din']);
     }
     if(v.fm_tuner==='rda5807') {
       if(v.fm_i2c!=='0'||!['0','none'].includes(v.fm_i2s)) throw Error('FM: I²C 0; I2S 0 sau none.');
@@ -308,7 +314,7 @@ for(const [id,enabled,disabled,defaults] of [
   let src=$('csv').value;
   const v=parseCsv(src);
   for(const [key,value] of Object.entries($(id).checked?enabled:disabled)) src=replaceField(src,key,value);
-  if($(id).checked) for(const [key,value] of Object.entries(defaults)) if(!v[key]||v[key]==='none') src=replaceField(src,key,value);
+  if($(id).checked) for(const [key,value] of Object.entries(defaults)) if(!v[key]||(v[key]==='none'&&key!=='bt_din')) src=replaceField(src,key,value);
   $('csv').value=src;render();save();updateFlashButton();
 });
 $('display').addEventListener('change',()=>{

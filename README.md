@@ -16,6 +16,10 @@ Interfață independentă în limba română pentru configurarea GPIO și progra
 
 **Referință stabilă:** WebFlasher `86dde4972b2258a13f129770edf26eaab87cfda3`; firmware privat `5cfdfd14180d765d6a12172f99f79b3cda0a0696`, [compilare 47292510391](https://github.com/dorinik/jRadio-SSD1322/actions/runs/47292510391). Nu presupune că firmware-ul pentru un display este compatibil cu alt display. Actualizarea simplă nu este echivalentă cu instalarea completă.
 
+## Bluetooth: audio prin S3 sau direct către DAC
+
+Câmpul `BT I2S DIN` (cheia `bt_din` din board.csv) acceptă GPIO, implicit 38, sau `none`. Cu GPIO, jRadio redă prin ESP32-S3 și păstrează corecția de ton. Cu `none`, modulul jRadio-BT devine master I2S și redă direct prin GPIO22 pe magistrala comună a PCM5102; această legătură trebuie să existe fizic. Pinii UART, BCLK, LRCK și DOUT rămân obligatorii. Valoarea aleasă se salvează separat pentru fiecare profil. Pentru a schimba numai configurația, folosește aceeași arhivă stabilă și opțiunea „Actualizare aplicație + configurație hardware (păstrează datele)” dacă aplicația activă este la 0x20000; nu este necesară instalarea completă.
+
 ## Publicare prin GitHub Pages
 
 În **Settings → Pages → Build and deployment → Source**, selectează **GitHub Actions**, dacă Pages nu este activat. Workflow-ul `.github/workflows/pages.yml` publică automat fișierele statice.

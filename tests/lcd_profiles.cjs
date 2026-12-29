@@ -83,3 +83,41 @@ change('display','lcd4002_36_2');assert(!$('lcd-cols').disabled);
 assert.equal($('lcd-cols').value,'36');
 change('display','lcd1602_16_2');assert.equal($('csv').value,mini);
 console.log('LCD 16/36/40 profiles, GPIO, saved CSV, board JRBD, archive/mode gating and graphical profile roundtrip OK');
+
+// BT DIN is optional on PCM5102; persisted per display and never reset by toggling BT.
+const setPin=(key,value)=>{const field=pin(key);assert(field,key);field.value=value;field.fire('change');};
+for (const display of ['ssd1322_256_64','ssd1309_128_64','lcd4002_36_2','lcd1602_16_2']) {
+  change('display',display);
+  assert.equal(pin('bt_din').value,'38');
+  const original=$('csv').value;
+  setPin('bt_din','none');
+  const direct=$('csv').value;
+  assert.equal(direct,original.replace('bt_din,38','bt_din,none'));
+  assert(evaljs('validate()'));
+  assert.equal(evaljs("csvFromBoard(boardImage($('csv').value))"),direct);
+  assert.equal(storage.get('jradio.flasher.profile.'+display),direct);
+  $('enable-bt').checked=false;$('enable-bt').fire('change');
+  $('enable-bt').checked=true;$('enable-bt').fire('change');
+  assert.equal($('csv').value,direct);
+  assert.equal(pin('bt_din').value,'none');
+  assert(evaljs('validate()'));
+  setPin('uart1_tx','none');assert(!evaljs('validate()'));
+  $('csv').value=direct;evaljs('render();save()');
+  setPin('i2s0_bclk','none');assert(!evaljs('validate()'));
+  $('csv').value=direct;evaljs('render();save()');
+  setPin('bt_din','8');assert(!evaljs('validate()'));
+  $('csv').value=direct;evaljs('render();save()');
+  setPin('bt_din','rst');assert(!evaljs('validate()'));
+  $('csv').value=direct;evaljs('render();save()');
+  change('mode','update-board');
+  evaljs("loaded={display:parseCsv($('csv').value).display,lcdWidth:true};updateFlashButton()");
+  assert(!$('flash-btn').disabled);
+  change('display',display==='ssd1322_256_64'?'ssd1309_128_64':'ssd1322_256_64');
+  change('display',display);
+  assert.equal(pin('bt_din').value,'none');
+  assert.equal($('csv').value,direct);
+  setPin('bt_din','38');
+  assert(evaljs('validate()'));
+  assert.equal($('csv').value,original);
+}
+console.log('BT direct/follower: all four profiles, default GPIO38, required pins, conflict checks, saved setting and JRBD roundtrip OK');
