@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark"><title>jRadio-BT WebFlasher</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>#install-confirm[hidden]{display:none}</style>
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header class="topbar"><div class="topinner">
+  <a class="brand" href="../"><span class="mark">◉</span> jRadio <small>WebFlasher</small></a>
+  <nav><a href="#profile">Profil BT</a><a href="#programare">Programare</a><a href="../">ESP32-S3</a></nav>
+  <a class="github" href="https://github.com/jmper-ha/jradio-bt" target="_blank" rel="noopener">Proiect original</a>
+</div></header>
+<main>
+<section class="intro">
+  <span class="eyebrow">ESP32 Classic · jRadio-BT v1.2.7 · Protocol 2</span>
+  <h1>Programare modul Bluetooth</h1>
+  <p>Alege cablajul existent. Firmware-ul pentru fiecare profil are pinii I²S compilați în aplicație. Profilurile de test păstrează protocolul și funcțiile originale jRadio-BT.</p>
+  <div class="stat"><span class="pill">WROOM / ESP-32S</span><span class="pill">WROVER original</span><span class="pill">Andrew-Jar</span><span class="pill">Web Serial</span></div>
+</section>
+<section class="card" id="profile">
+  <div class="head"><div><span class="eyebrow">01 · Cablaj</span><h2>Profil de pini</h2></div><span class="tag">ESP32-BT, nu ESP32-S3</span></div>
+  <label>Modul și cablaj<select id="profile-select">
+    <option value="jradio-wroom">jRadio original · WROOM / ESP-32S</option>
+    <option value="andrew-wroom">Andrew-Jar · WROOM / ESP-32S</option>
+    <option value="jradio-wrover">jRadio original · WROVER</option>
+  </select></label>
+  <div class="grid" id="pins"></div>
+  <p class="muted" id="profile-note"></p>
+  <p>GPIO23 rămâne ieșirea separată de audio pentru S3, dacă folosești corecția de ton. Configurează în flasher-ul S3 pinul de intrare corespunzător. BCK, LRCK și DATA sunt legate la pinii magistralei S3 / DAC fizic deja existenți.</p>
+  <p class="warning">Profilul Andrew este numai pentru WROOM / ESP-32S. Pe WROVER, GPIO32 este folosit pentru UART TX. GPIO15 este pin de strapping; evită forțarea nivelului la pornire.</p>
+</section>
+<section class="card" id="programare">
+  <div class="head"><div><span class="eyebrow">02 · Firmware</span><h2>Programare ESP32-BT</h2></div></div>
+  <p>Descarcă pachetul ZIP de profiluri din <a href="https://github.com/dorinik/jRadio-SSD1322/actions/workflows/build-bt-profiles.yml" target="_blank" rel="noopener">GitHub Actions (repo privat)</a>, apoi selectează arhiva nemodificată.</p>
+  <label class="upload drop">Alege ZIP-ul jRadio-BT profiles<input type="file" id="zip" accept=".zip,application/zip"></label>
+  <p id="archive-status" class="notice" role="status" aria-live="polite">Nicio arhivă selectată.</p>
+  <div class="grid"><label>Mod de programare<select id="mode">
+    <option value="update">Actualizare aplicație (păstrează datele)</option>
+    <option value="install">Instalare completă (bootloader + tabelă + aplicație)</option>
+  </select></label></div>
+  <p class="muted">Actualizarea verifică tabela de partiții existentă și scrie numai aplicația la 0x10000. Instalarea completă este necesară dacă vechea tabelă nu este compatibilă. Nu se face erase integral; datele vechii configurații pot deveni incompatibile.</p>
+  <label class="agree" id="install-confirm" hidden><input type="checkbox" id="confirm">Înțeleg că instalarea completă schimbă tabela de partiții și poate pierde datele vechi.</label>
+  <div class="actions"><button id="backup" class="secondary">Salvează backup flash 4 MB</button><button id="flash" class="primary" disabled>Programează ESP32-BT</button></div>
+  <p class="notice" id="status" role="status" aria-live="polite">Conectează portul serial al ESP32-BT, nu placa S3. Închide monitorul serial.</p>
+  <progress id="progress" max="100" value="0" hidden></progress><pre id="log" aria-label="Jurnal de programare"></pre>
+</section>
+<footer>Firmware jRadio-BT de <a href="https://github.com/jmper-ha/jradio-bt">jmper-ha</a>. Profiluri alternative experimentale; test hardware necesar. Arhiva firmware locală nu este încărcată pe server.</footer>
+</main></body></html>

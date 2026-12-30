@@ -46,3 +46,7 @@ Alege LCD4002/3602 și lățimea vizibilă 36 ori 40 de caractere pe rând. Acel
 [Descarcă firmware-ul stabil LCD1602](https://github.com/dorinik/jRadio-SSD1322/releases/tag/lcd1602_v1.19.0-stable). Arhiva este identică cu alpha.1 validat: instalare completă, toate sursele și derularea textului.
 
 Profil separat `lcd1602_16_2`, lățime fixă 16, PCF8574T I²C1 GPIO11/12, 0x27. Folosește numai firmware-ul dedicat LCD1602 (nu arhiva 36/40). Alimentarea la 5 V necesită convertor I²C bidirecțional către ESP32.
+
+## WebFlasher separat pentru modulul ESP32-BT
+
+[Programare ESP32-BT](https://dorinik.github.io/jRadio-WebFlasher/bt/) acceptă pachetul local verificat de profiluri v1.2.7: jRadio WROOM (DATA22/BCK26/LRCK25), Andrew-Jar WROOM (DATA32/BCK14/LRCK15), jRadio WROVER (UART32/33, I²S original). GPIO23 rămâne pentru audio prin S3. Nu se folosește profilul Andrew pe WROVER. Actualizare aplicație la 0x10000 sau instalare completă; se verifică tipul ESP32 Classic și tabela de partiții la actualizare. Firmware-ul rămâne în repository-ul privat.
